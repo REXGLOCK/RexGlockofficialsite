@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Gallery &amp; Countdown</title>
+  <style>
+    /* Base styling to provide a clean, modern look */
+    :root {
+      /* Accent color used throughout the site */
+      --accent-color: #00c49a;
+      --background-color: #0d1117;
+      --section-bg: #161b22;
+      --text-color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+    }
+
+    /* Hero section styling */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      background-image: url('images/image2.png');
+      background-size: cover;
+      /* Move the background down so the mascot appears lower and fully visible */
+      /* Position the image so the mascot’s face is visible */
+      background-position: center 10%;
+      color: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      /* Slightly lighter overlay to let the vibrant background pop */
+      background-color: rgba(0, 0, 0, 0.35);
+    }
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      font-size: 3rem;
+      margin: 0;
+    }
+    .tagline {
+      position: relative;
+      z-index: 1;
+      font-size: 1.4rem;
+      font-style: italic;
+      margin-top: 10px;
+      /* Fun color‑changing animation for meme vibe */
+      animation: taglineColor 6s infinite;
+    }
+
+    @keyframes taglineColor {
+      0% { color: #ffffff; }
+      25% { color: #fff59d; }
+      50% { color: #ffe082; }
+      75% { color: #ffd54f; }
+      100% { color: #ffffff; }
+    }
+
+    /* Section styling */
+    .section {
+      width: 90%;
+      max-width: 800px;
+      margin: 40px auto;
+      background: var(--section-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    .section h2 {
+      margin-top: 0;
+    }
+    .section ul {
+      padding-left: 20px;
+    }
+    .section ul li {
+      margin-bottom: 8px;
+    }
+
+    /* Navigation bar */
+    .navbar {
+      width: 100%;
+      background: var(--section-bg);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    .navbar a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+    .navbar a:hover {
+      color: var(--accent-color);
+    }
+
+    /* CTA button in the hero section */
+    .cta-button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 24px;
+      background-color: var(--accent-color);
+      color: #0d1117;
+      border-radius: 30px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: background-color 0.3s;
+    }
+    .cta-button:hover {
+      background-color: #008f75;
+    }
+
+    /* Headings */
+    h1, h2 {
+      color: var(--accent-color);
+    }
+
+    /* Gallery container */
+    .gallery {
+      position: relative;
+      width: 90%;
+      max-width: 800px;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      background-color: #fff;
+    }
+
+    .slides img {
+      width: 100%;
+      display: none;
+    }
+
+    .slides img.active {
+      display: block;
+    }
+
+    /* Navigation buttons */
+    .nav {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .nav button {
+      background-color: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: var(--accent-color);
+      font-size: 1.5rem;
+      padding: 10px 15px;
+      cursor: pointer;
+      pointer-events: all;
+      border-radius: 50%;
+      transition: background-color 0.3s ease;
+    }
+
+    .nav button:hover {
+      background-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Countdown display */
+    #countdown {
+      margin: 20px 0;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #333;
+      background-color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Announcement bar styling */
+    .announcement {
+      background: #ff0000;
+      color: #fff;
+      padding: 8px 0;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 2000;
+    }
+    .announcement p {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    /* Social links styling */
+    .community a {
+      color: var(--accent-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .community a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Announcement bar for important updates -->
+  <div class="announcement">
+    <p>LISTING DATE CONFIRMED AUGUST&nbsp;5&nbsp;| NO PRESALE — STAY TUNED FOR LAUNCH!</p>
+  </div>
+
+  <!-- Navigation bar with links to page sections -->
+  <nav class="navbar">
+    <a href="#about">About</a>
+    <a href="#features">Why RexGlock?</a>
+    <a href="#vibe">Meme Spirit</a>
+    <a href="#tokenomics">Tokenomics</a>
+    <a href="#buy">How to Buy</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#community">Community</a>
+  </nav>
+
+  <!-- Hero section showcasing the coin. The second illustration is used as a vibrant backdrop. -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <h1>RexGlock Coin</h1>
+    <p class="tagline">Dev‑backed, meme‑fueled fun for a bold community</p>
+    <a href="#buy" class="cta-button">Get $REXG</a>
+  </section>
+
+  <!-- About section describing the coin in general terms -->
+  <section id="about" class="section about">
+    <h2>About the Coin</h2>
+    <p>
+      RexGlock Coin is a community‑driven token inspired by a fearless reptilian mascot. Beyond the
+      playful branding, our project is backed by a hands‑on team that is committed to nurturing
+      the ecosystem. We believe in bringing people together through humor and creativity while
+      building something that lasts. The developers are closely involved with the day‑to‑day and
+      regularly interact with the community to plan future features. In short: this isn’t just
+      another meme – it’s a growing project. The best way to be part of that journey is to grab
+      some $REXG and HODL alongside us.
+    </p>
+  </section>
+
+  <!-- Features section highlighting the benefits of the coin -->
+  <section id="features" class="section features">
+    <h2>Why RexGlock?</h2>
+    <ul>
+      <li>Creative mascot that stands out</li>
+      <li>Community-focused and inclusive</li>
+      <li>Fun and engaging branding</li>
+      <li>Countdown to our next big announcement</li>
+      <li>Powered by Solana’s fast, low‑fee network</li>
+      <li>Developers heavily involved and committed to long‑term growth</li>
+    </ul>
+  </section>
+
+  <!-- Meme spirit section for fun community vibes -->
+  <section id="vibe" class="section vibe">
+    <h2>Join the Meme Spirit</h2>
+    <p>
+      This coin isn’t just about numbers or charts — it’s about fun! Rally around our
+      fearless mascot, share your favorite memes and jokes, and get ready to rocket
+      <strong>to the moon</strong> together. Our community is light‑hearted and spirited,
+      embracing creativity and humor every step of the way.
+    </p>
+  </section>
+
+  <!-- Countdown timer container -->
+  <section class="section countdown-section">
+    <h2>Countdown to 9:00&nbsp;AM&nbsp;ET, August&nbsp;5th</h2>
+    <div id="countdown">Loading countdown...</div>
+  </section>
+
+  <!-- Gallery slider showing uploaded images -->
+  <section id="gallery" class="section gallery-section">
+    <h2>Gallery</h2>
+    <div class="gallery">
+      <div class="slides">
+        <img src="images/gallery1.png" alt="Gallery image 1" class="active">
+        <img src="images/gallery2.png" alt="Gallery image 2">
+        <img src="images/gallery3.png" alt="Gallery image 3">
+        <img src="images/gallery4.png" alt="Gallery image 4">
+        <img src="images/gallery5.png" alt="Gallery image 5">
+      </div>
+      <div class="nav">
+        <button id="prev" aria-label="Previous slide">&#10094;</button>
+        <button id="next" aria-label="Next slide">&#10095;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community & Socials section with links to external platforms -->
+  <section id="community" class="section community">
+    <h2>Join the Community</h2>
+    <p>
+      Connect with us across your favorite platforms to stay up to date and
+      participate in the fun. Our team and holders are active in these channels
+      and we’d love for you to be part of the conversation.
+    </p>
+    <ul>
+      <li><a href="https://www.instagram.com/officaltrexglock/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      <li><a href="https://x.com/RexGlock" target="_blank" rel="noopener noreferrer">Twitter</a></li>
+      <li><a href="https://www.reddit.com/user/RexGlock/" target="_blank" rel="noopener noreferrer">Reddit</a></li>
+      <li><a href="https://www.tiktok.com/@officialrexglock" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+      <li><a href="https://pump.fun/" target="_blank" rel="noopener noreferrer">Pump.Fun Launch (Dropping soon)</a></li>
+    </ul>
+  </section>
+
+  <!-- Tokenomics section outlining sample distribution -->
+  <section id="tokenomics" class="section tokenomics">
+    <h2>Tokenomics</h2>
+    <ul>
+      <li>50% &ndash; Community rewards</li>
+      <li>25% &ndash; Liquidity pool</li>
+      <li>15% &ndash; Development fund</li>
+      <li>10% &ndash; Marketing &amp; partnerships</li>
+    </ul>
+  </section>
+
+  <!-- How to get the coin section -->
+  <section id="buy" class="section how-to-buy">
+    <h2>How to Get the Coin</h2>
+    <ol>
+      <li>Set up a compatible Solana wallet.</li>
+      <li>Acquire SOL to cover network fees.</li>
+      <li>Visit our trusted exchange partner to trade for RexGlock Coin using SOL.</li>
+      <li>HODL and join our fun‑loving community!</li>
+    </ol>
+  </section>
+
+  <!-- Roadmap section outlining future milestones -->
+  <section id="roadmap" class="section roadmap">
+    <h2>Roadmap</h2>
+    <ul>
+      <li><strong>Phase 1:</strong> Token launch and community building</li>
+      <li><strong>Phase 2:</strong> Listing on decentralized exchanges</li>
+      <li><strong>Phase 3:</strong> Ecosystem expansion and partnerships</li>
+      <li><strong>Phase 4:</strong> Future innovations guided by the community</li>
+    </ul>
+  </section>
+
+  <!-- FAQ section answering common questions -->
+  <section id="faq" class="section faq">
+    <h2>FAQs</h2>
+    <div class="faq-item">
+      <h3>What is RexGlock Coin?</h3>
+      <p>RexGlock Coin is a meme‑inspired token built on the Solana blockchain. It brings fun and community together while embracing creativity and humor.</p>
+    </div>
+    <div class="faq-item">
+      <h3>When will the coin list?</h3>
+      <p>There is no presale. RexGlock will officially list at 9:00&nbsp;AM&nbsp;ET on August&nbsp;5th. Our countdown clock is set to that moment so you don’t miss the drop!</p>
+    </div>
+    <div class="faq-item">
+      <h3>How do I store my coins?</h3>
+      <p>After purchase, you can store your tokens in any Solana‑compatible wallet. Be sure to keep your seed phrase secure and private.</p>
+    </div>
+  </section>
+
+  <!-- Footer section -->
+  <footer class="footer">
+    <p>© 2025 RexGlock Coin. All rights reserved.</p>
+  </footer>
+
+  <script>
+    (function () {
+      // Simple slider logic
+      const images = document.querySelectorAll('.slides img');
+      let current = 0;
+      function showImage(index) {
+        images.forEach((img, i) => {
+          img.classList.toggle('active', i === index);
+        });
+      }
+      document.getElementById('prev').addEventListener('click', () => {
+        current = (current - 1 + images.length) % images.length;
+        showImage(current);
+      });
+      document.getElementById('next').addEventListener('click', () => {
+        current = (current + 1) % images.length;
+        showImage(current);
+      });
+      // Countdown logic to the next 6:00 AM Pacific (9:00 AM ET)
+      function updateCountdown() {
+        const now = new Date();
+        // Determine the target date: August 5th at 6:00 AM local time (equivalent to 9:00 AM ET).
+        let year = now.getFullYear();
+        let target = new Date(year, 7, 5, 6, 0, 0, 0); // Months are 0-based: 7 = August
+        // If the target date has already passed this year, move to next year
+        if (now >= target) {
+          target = new Date(year + 1, 7, 5, 6, 0, 0, 0);
+        }
+        const diff = target - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        const hh = hours.toString().padStart(2, '0');
+        const mm = minutes.toString().padStart(2, '0');
+        const ss = seconds.toString().padStart(2, '0');
+        document.getElementById('countdown').textContent = `${hh}:${mm}:${ss}`;
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+
+</body>
+</html>
